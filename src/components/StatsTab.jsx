@@ -1,0 +1,73 @@
+import { useState } from 'react';
+import { filterByPeriod, leaderboard, localDate, partnerStats } from '../lib/stats';
+import { useMatches, usePlayerNames } from '../lib/queries';
+
+const PERIODS = [
+  { id: 'today', label: 'Today' },
+  { id: 'month', label: 'This month' },
+  { id: 'all', label: 'All time' },
+];
+
+export default function StatsTab() {
+  const [period, setPeriod] = useState('month');
+  const { data: matches = [], isLoading, error } = useMatches();
+  const nameOf = usePlayerNames();
+
+  if (isLoading) return <p className="muted">Loading…</p>;
+  if (error) return <p className="error">{error.message}</p>;
+
+  const games = filterByPeriod(matches, period, localDate());
+  const rows = leaderboard(games);
+  const pairs = partnerStats(games).filter((p) => p.played >= 2).slice(0, 5);
+
+  return (
+    <div className="stack">
+      <div className="segmented" role="radiogroup" aria-label="Period">
+        {PERIODS.map((p) => (
+          <button key={p.id} role="radio" aria-checked={period === p.id}
+            className={period === p.id ? 'on' : ''} onClick={() => setPeriod(p.id)}>{p.label}</button>
+        ))}
+      </div>
+
+      <section className="card">
+        <h2>Leaderboard <span className="muted">({games.length} games)</span></h2>
+        {rows.length === 0 ? <p className="muted">No games in this period.</p> : (
+          <table className="table">
+            <thead>
+              <tr><th>#</th><th className="left">Player</th><th>P</th><th>W</th><th>L</th><th>Win %</th><th>+/−</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => {
+                const diff = r.pointsFor - r.pointsAgainst;
+                return (
+                  <tr key={r.playerId}>
+                    <td>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+                    <td className="left">{nameOf(r.playerId)}</td>
+                    <td>{r.played}</td><td>{r.won}</td><td>{r.lost}</td>
+                    <td><strong>{r.winPct}%</strong></td>
+                    <td className={diff > 0 ? 'pos' : diff < 0 ? 'neg' : ''}>{diff > 0 ? '+' : ''}{diff}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+        <p className="muted small">P played · W won · L lost · +/− points scored minus conceded</p>
+      </section>
+
+      <section className="card">
+        <h2>Best pairs</h2>
+        {pairs.length === 0 ? <p className="muted">Pairs show up after playing 2+ doubles games together.</p> : (
+          <ul className="list">
+            {pairs.map((p) => (
+              <li key={p.players.join()}>
+                <span>{p.players.map(nameOf).join(' & ')}</span>
+                <span><strong>{p.winPct}%</strong> <span className="muted">({p.won}/{p.played})</span></span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
