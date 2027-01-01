@@ -221,3 +221,15 @@ button.small { padding: 6px 10px; font-size: 0.85rem; }
 .bulk-form label { display: flex; flex-direction: column; gap: 4px; }
 .list li.bulk { display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
 .tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--warn-bg); margin-left: 6px; }
+
+/* Individual player stats */
+.scroll-target { scroll-margin-top: 70px; }
+.card h3 { margin: 0 0 4px; font-size: 0.95rem; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
+.tile { display: flex; flex-direction: column; text-align: center; padding: 8px 4px; border: 1px solid var(--border); border-radius: 10px; }
+.tile dd { margin: 0; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.result { display: inline-block; min-width: 1.5em; margin-right: 3px; text-align: center; border: 1px solid currentcolor; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+.result.w { color: var(--pos); }
+.result.l { color: var(--neg); }
+.table button.link { padding: 0; text-align: left; }
+.list .score, .nowrap { white-space: nowrap; }

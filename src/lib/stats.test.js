@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balances, checkScore, filterByPeriod, leaderboard, partnerStats, settleUp } from './stats';
+import { balances, checkScore, filterByPeriod, leaderboard, partnerStats, playerStats, settleUp } from './stats';
 
 describe('checkScore', () => {
   it('accepts standard games', () => {
@@ -57,6 +57,54 @@ describe('partnerStats', () => {
     ]);
     const ab = pairs.find((p) => p.players.join() === 'a,b');
     expect(ab).toMatchObject({ played: 2, won: 1, winPct: 50 });
+  });
+});
+
+describe('playerStats', () => {
+  const singles = (a, b, sa, sb, played_on) => ({ ...doubles([a], [b], sa, sb, played_on), type: 'singles' });
+  // Deliberately out of date order: the newest game is in the middle.
+  const games = [
+    doubles(['ravi', 'asha'], ['kiran', 'mohan'], 21, 15, '2026-12-01'),
+    singles('kiran', 'ravi', 21, 12, '2026-12-05'),
+    doubles(['kiran', 'mohan'], ['ravi', 'asha'], 18, 21, '2026-12-03'),
+    doubles(['ravi', 'kiran'], ['asha', 'mohan'], 21, 10, '2026-12-02'),
+    singles('asha', 'mohan', 21, 3, '2026-12-06'),
+  ];
+
+  it('counts wins, losses and points from either side of the net', () => {
+    expect(playerStats(games, 'ravi')).toMatchObject({
+      played: 4, won: 3, lost: 1, winPct: 75, pointsFor: 75, pointsAgainst: 64,
+      singles: { played: 1, won: 0, lost: 1, winPct: 0 },
+      doubles: { played: 3, won: 3, lost: 0, winPct: 100 },
+    });
+  });
+
+  it('splits results by partner and by opponent', () => {
+    const r = playerStats(games, 'ravi');
+    expect(r.partners).toEqual([
+      { playerId: 'asha', played: 2, won: 2, lost: 0, winPct: 100 },
+      { playerId: 'kiran', played: 1, won: 1, lost: 0, winPct: 100 },
+    ]);
+    expect(r.opponents.find((o) => o.playerId === 'kiran')).toMatchObject({ played: 3, won: 2, lost: 1, winPct: 67 });
+  });
+
+  it('lists games newest first and works out the streak', () => {
+    const r = playerStats(games, 'ravi');
+    expect(r.games.map((g) => g.played_on)).toEqual(['2026-12-05', '2026-12-03', '2026-12-02', '2026-12-01']);
+    expect(r.games[0]).toMatchObject({ won: false, mine: 12, theirs: 21, partners: [], opponents: ['kiran'] });
+    expect(r.streak).toEqual({ won: false, count: 1 });
+    expect(playerStats(games.slice(3, 4), 'ravi').streak).toEqual({ won: true, count: 1 });
+  });
+
+  it('agrees with the leaderboard for every player', () => {
+    for (const row of leaderboard(games)) {
+      const { playerId, ...totals } = row;
+      expect(playerStats(games, playerId)).toMatchObject(totals);
+    }
+  });
+
+  it('handles a player with no games', () => {
+    expect(playerStats(games, 'nobody')).toMatchObject({ played: 0, winPct: 0, streak: null, games: [], partners: [] });
   });
 });
 
