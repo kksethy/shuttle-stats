@@ -69,6 +69,19 @@ export function leaderboard(matches) {
       (y.pointsFor - y.pointsAgainst) - (x.pointsFor - x.pointsAgainst));
 }
 
+/**
+ * The best player, from leaderboard rows. To qualify they need at least 2 games and at
+ * least half as many as whoever played most, so one lucky win can't beat a regular.
+ * players is empty if nobody qualifies, and has several ids only on an exact tie.
+ */
+export function bestPlayer(rows) {
+  const minGames = Math.max(2, Math.ceil(Math.max(0, ...rows.map((r) => r.played)) / 2));
+  const [top, ...rest] = rows.filter((r) => r.played >= minGames && r.won > 0);
+  const diff = (r) => r.pointsFor - r.pointsAgainst;
+  const ties = (r) => r.winPct === top.winPct && r.won === top.won && diff(r) === diff(top);
+  return { minGames, players: top ? [top, ...rest.filter(ties)] : [] };
+}
+
 /** Doubles partnerships: how often each pair played together and won. */
 export function partnerStats(matches) {
   const pairs = new Map();

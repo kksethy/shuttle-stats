@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import ThemeButton from './ThemeButton';
 
 // Passwordless sign-in: Supabase emails a link, tapping it signs you in.
 export default function SignIn() {
@@ -39,6 +40,7 @@ export default function SignIn() {
           {error && <p className="error">{error}</p>}
         </form>
       )}
+      <div><ThemeButton /></div>
     </div>
   );
 }

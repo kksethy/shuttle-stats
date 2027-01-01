@@ -9,6 +9,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Runs before the first paint. Keep the key in step with ThemeButton.jsx.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('shuttle-stats-theme'); } catch (e) { /* storage blocked */ }
+        var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
     <title>Shuttle Stats</title>
   </head>
   <body>

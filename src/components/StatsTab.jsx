@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { filterByPeriod, leaderboard, localDate, partnerStats } from '../lib/stats';
+import { bestPlayer, filterByPeriod, leaderboard, localDate, partnerStats } from '../lib/stats';
 import { useMatches, usePlayerNames } from '../lib/queries';
 import PlayerStats from './PlayerStats';
 
@@ -21,6 +21,7 @@ export default function StatsTab() {
 
   const games = filterByPeriod(matches, period, localDate());
   const rows = leaderboard(games);
+  const best = bestPlayer(rows);
   const pairs = partnerStats(games).filter((p) => p.played >= 2).slice(0, 5);
 
   // Until someone is picked, show the player at the top of the leaderboard.
@@ -71,6 +72,25 @@ export default function StatsTab() {
       <div ref={playerCard} className="scroll-target">
         <PlayerStats matches={games} playerId={shown} onPick={setPicked} />
       </div>
+
+      <section className="card">
+        <h2>{best.players.length > 1 ? 'Best players (tied)' : 'Best player'}</h2>
+        {best.players.length === 0 ? (
+          <p className="muted">Shows up once a winning player has {best.minGames}+ games in this period.</p>
+        ) : (
+          <>
+            <ul className="list">
+              {best.players.map((r) => (
+                <li key={r.playerId}>
+                  <span>🏆 <button className="link" onClick={() => openPlayer(r.playerId)}>{nameOf(r.playerId)}</button></span>
+                  <span><strong>{r.winPct}%</strong> <span className="muted">({r.won}/{r.played})</span></span>
+                </li>
+              ))}
+            </ul>
+            <p className="muted small">Highest win % among players with {best.minGames}+ games in this period.</p>
+          </>
+        )}
+      </section>
 
       <section className="card">
         <h2>Best pairs</h2>

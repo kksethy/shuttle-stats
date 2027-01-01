@@ -6,6 +6,7 @@
   --border: #dfe4e0;
   --accent: #0f7b5f;
   --accent-soft: #dff1ea;
+  --on-accent: #ffffff;
   --team-a: #1d64c7;
   --team-a-soft: #e1ecfb;
   --team-b: #c2410c;
@@ -15,7 +16,7 @@
   --warn-bg: #fff5d6;
   --radius: 14px;
 
-  color-scheme: light dark;
+  color-scheme: light;
   font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -23,23 +24,23 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111513;
-    --card: #1a201d;
-    --text: #e8ece9;
-    --muted: #93a09a;
-    --border: #2c3531;
-    --accent: #3cc39a;
-    --accent-soft: #173a2f;
-    --team-a: #7aaaf0;
-    --team-a-soft: #1b2a40;
-    --team-b: #f0996a;
-    --team-b-soft: #3d2518;
-    --pos: #3cc39a;
-    --neg: #f07a70;
-    --warn-bg: #3a3215;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111513;
+  --card: #1a201d;
+  --text: #e8ece9;
+  --muted: #93a09a;
+  --border: #2c3531;
+  --accent: #3cc39a;
+  --accent-soft: #173a2f;
+  --team-a: #7aaaf0;
+  --team-a-soft: #1b2a40;
+  --team-b: #f0996a;
+  --team-b-soft: #3d2518;
+  --pos: #3cc39a;
+  --neg: #f07a70;
+  --warn-bg: #3a3215;
+  --on-accent: #0c1f18;
 }
 
 * { box-sizing: border-box; }
@@ -65,6 +66,11 @@ h2 { font-size: 1.05rem; margin-bottom: 10px; }
   z-index: 2;
   background: var(--bg);
 }
+
+.topbar { gap: 8px; }
+.topbar h1, .topbar button { white-space: nowrap; flex-shrink: 0; }
+.topbar .row { min-width: 0; }
+.topbar .badge { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .banner {
   margin: 0 16px 8px;
@@ -141,7 +147,7 @@ button {
   cursor: pointer;
 }
 button:disabled { opacity: 0.5; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button.link { border: 0; background: none; color: var(--accent); padding: 4px; }
 button.icon { border: 0; background: none; color: var(--muted); padding: 4px 8px; }
 button.small { padding: 6px 10px; font-size: 0.85rem; }

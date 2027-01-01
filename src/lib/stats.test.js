@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balances, checkScore, filterByPeriod, leaderboard, partnerStats, playerStats, settleUp } from './stats';
+import { balances, bestPlayer, checkScore, filterByPeriod, leaderboard, partnerStats, playerStats, settleUp } from './stats';
 
 describe('checkScore', () => {
   it('accepts standard games', () => {
@@ -36,6 +36,29 @@ describe('leaderboard', () => {
     expect(byId.ravi).toMatchObject({ won: 1, lost: 1, winPct: 50 });
     expect(rows[0].playerId).toBe('asha');
     expect(rows.at(-1).playerId).toBe('kiran');
+  });
+});
+
+describe('bestPlayer', () => {
+  const ids = (matches) => bestPlayer(leaderboard(matches)).players.map((r) => r.playerId);
+  const game = (a, b, sa, sb) => ({ ...doubles([a], [b], sa, sb), type: 'singles' });
+
+  it('needs at least 2 games', () => {
+    expect(bestPlayer([])).toEqual({ minGames: 2, players: [] });
+    expect(ids([game('asha', 'ravi', 21, 10)])).toEqual([]);
+  });
+  it('skips a player with too few games, even at 100%', () => {
+    const matches = [
+      game('kiran', 'ravi', 21, 10), game('kiran', 'ravi', 21, 10), game('kiran', 'ravi', 21, 10),
+      game('kiran', 'ravi', 10, 21), game('asha', 'kiran', 21, 10), game('asha', 'kiran', 21, 10),
+    ];
+    expect(leaderboard(matches)[0].playerId).toBe('asha');
+    expect(bestPlayer(leaderboard(matches)).minGames).toBe(3);
+    expect(ids(matches)).toEqual(['kiran']);
+  });
+  it('shares the title on an exact tie', () => {
+    const g = doubles(['asha', 'ravi'], ['kiran', 'mohan'], 21, 15);
+    expect(ids([g, g])).toEqual(['asha', 'ravi']);
   });
 });
 

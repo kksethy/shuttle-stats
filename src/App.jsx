@@ -5,6 +5,7 @@ import { resetDemo, toggleDemoRole } from './lib/demoStore';
 import { supabase } from './lib/supabase';
 import { shortEmail, useMe, useRealtime } from './lib/queries';
 import SignIn from './components/SignIn';
+import ThemeButton from './components/ThemeButton';
 import TodayTab from './components/TodayTab';
 import StatsTab from './components/StatsTab';
 import MoneyTab from './components/MoneyTab';
@@ -70,6 +71,7 @@ export default function App() {
               {me.isAdmin ? 'Admin' : shortEmail(me.email)}
             </span>
           )}
+          <ThemeButton />
           {demoMode ? (
             <button
               className="link"

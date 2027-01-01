@@ -9,7 +9,7 @@ Everyone opens the same link and sees the same data. Scores entered on one phone
 | Tab | What's on it |
 |---|---|
 | **Today** | Mark who came · add costs (court, shuttles) and who paid · add a singles or doubles game with the score · the day's games. Pick another date to fix a past day. |
-| **Stats** | Leaderboard for today, this month or all time (played, won, lost, win %, points +/−) · best doubles pairs |
+| **Stats** | Leaderboard for today, this month or all time (played, won, lost, win %, points +/−) · best player · best doubles pairs |
 | **Money** | Each person's paid / share / balance · the fewest payments to settle up, with a "Mark paid" button · record and delete payments |
 | **Players** | Add players · admins rename players and manage the admin list |
 
@@ -19,6 +19,15 @@ The Stats tab shows the leaderboard, best pairs and one player's own numbers: pl
 lost, win %, last 5 results, streak, points, and their record by game type, partner and
 opponent, plus their games. Tap a name to switch player. Everything follows the period
 chosen at the top (today, this month, all time).
+
+**Best player** is the highest win % among players with at least 2 games and at least half as
+many as whoever played most, so one lucky win doesn't take the title. Ties on win % go to
+more wins, then to points +/−.
+
+### Dark and bright mode
+
+The ☀️ / 🌙 button at the top switches between dark and bright. The choice is remembered on
+that phone only. Until someone taps it, the app follows the phone's own setting.
 
 ### Bookings, shuttle boxes and who pays
 
