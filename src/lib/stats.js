@@ -90,6 +90,79 @@ export function partnerStats(matches) {
     .sort((x, y) => y.winPct - x.winPct || y.played - x.played);
 }
 
+/**
+ * Everything about one player, from the given matches.
+ * Scores in `games` are from the player's side: `mine` is their team's score.
+ * partners:  who they teamed up with (doubles), most games first.
+ * opponents: who they played against, most games first. won = games this player won.
+ * streak:    { won: true, count: 3 } means they won their last 3 games; null with no games.
+ */
+export function playerStats(matches, playerId) {
+  const tally = () => ({ played: 0, won: 0, lost: 0 });
+  const count = (t, won) => {
+    t.played += 1;
+    if (won) t.won += 1;
+    else t.lost += 1;
+  };
+  const withPct = (t) => ({ ...t, winPct: t.played ? Math.round((t.won / t.played) * 100) : 0 });
+
+  const total = tally();
+  const byType = { singles: tally(), doubles: tally() };
+  const partners = new Map();
+  const opponents = new Map();
+  const games = [];
+  let pointsFor = 0;
+  let pointsAgainst = 0;
+
+  for (const m of matches) {
+    const me = m.players.find((p) => p.player_id === playerId);
+    if (!me) continue;
+    const won = winnerOf(m) === me.team;
+    const mine = me.team === 'A' ? m.team_a_score : m.team_b_score;
+    const theirs = me.team === 'A' ? m.team_b_score : m.team_a_score;
+    pointsFor += mine;
+    pointsAgainst += theirs;
+    count(total, won);
+    count(byType[m.type], won);
+
+    const game = { id: m.id, played_on: m.played_on, created_at: m.created_at ?? '', type: m.type, won, mine, theirs, partners: [], opponents: [] };
+    for (const p of m.players) {
+      if (p.player_id === playerId) continue;
+      const together = p.team === me.team;
+      (together ? game.partners : game.opponents).push(p.player_id);
+      const map = together ? partners : opponents;
+      if (!map.has(p.player_id)) map.set(p.player_id, tally());
+      count(map.get(p.player_id), won);
+    }
+    games.push(game);
+  }
+
+  // Newest first: by day, then by when the game was entered.
+  games.sort((a, b) => b.played_on.localeCompare(a.played_on) || b.created_at.localeCompare(a.created_at));
+
+  let streak = null;
+  if (games.length) {
+    const end = games.findIndex((g) => g.won !== games[0].won);
+    streak = { won: games[0].won, count: end === -1 ? games.length : end };
+  }
+
+  const list = (map) => [...map.entries()]
+    .map(([id, t]) => ({ playerId: id, ...withPct(t) }))
+    .sort((x, y) => y.played - x.played || y.winPct - x.winPct);
+
+  return {
+    ...withPct(total),
+    pointsFor,
+    pointsAgainst,
+    singles: withPct(byType.singles),
+    doubles: withPct(byType.doubles),
+    partners: list(partners),
+    opponents: list(opponents),
+    streak,
+    games,
+  };
+}
+
 const toCents = (n) => Math.round(Number(n) * 100);
 
 /** Splits whole paise equally; the first few people absorb the leftover paisa. */

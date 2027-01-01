@@ -13,6 +13,13 @@ Everyone opens the same link and sees the same data. Scores entered on one phone
 | **Money** | Each person's paid / share / balance · the fewest payments to settle up, with a "Mark paid" button · record and delete payments |
 | **Players** | Add players · admins rename players and manage the admin list |
 
+### Player stats
+
+The Stats tab shows the leaderboard, best pairs and one player's own numbers: played, won,
+lost, win %, last 5 results, streak, points, and their record by game type, partner and
+opponent, plus their games. Tap a name to switch player. Everything follows the period
+chosen at the top (today, this month, all time).
+
 ### Bookings, shuttle boxes and who pays
 
 - **Day costs** (Today tab) are split among the people marked present that day.

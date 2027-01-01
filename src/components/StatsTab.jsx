@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { filterByPeriod, leaderboard, localDate, partnerStats } from '../lib/stats';
 import { useMatches, usePlayerNames } from '../lib/queries';
+import PlayerStats from './PlayerStats';
 
 const PERIODS = [
   { id: 'today', label: 'Today' },
@@ -12,6 +13,8 @@ export default function StatsTab() {
   const [period, setPeriod] = useState('month');
   const { data: matches = [], isLoading, error } = useMatches();
   const nameOf = usePlayerNames();
+  const [picked, setPicked] = useState(null); // player id shown in the individual stats card
+  const playerCard = useRef(null);
 
   if (isLoading) return <p className="muted">Loading…</p>;
   if (error) return <p className="error">{error.message}</p>;
@@ -19,6 +22,14 @@ export default function StatsTab() {
   const games = filterByPeriod(matches, period, localDate());
   const rows = leaderboard(games);
   const pairs = partnerStats(games).filter((p) => p.played >= 2).slice(0, 5);
+
+  // Until someone is picked, show the player at the top of the leaderboard.
+  const shown = picked ?? rows[0]?.playerId ?? null;
+
+  function openPlayer(playerId) {
+    setPicked(playerId);
+    playerCard.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   return (
     <div className="stack">
@@ -42,7 +53,9 @@ export default function StatsTab() {
                 return (
                   <tr key={r.playerId}>
                     <td>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
-                    <td className="left">{nameOf(r.playerId)}</td>
+                    <td className="left">
+                      <button className="link" onClick={() => openPlayer(r.playerId)}>{nameOf(r.playerId)}</button>
+                    </td>
                     <td>{r.played}</td><td>{r.won}</td><td>{r.lost}</td>
                     <td><strong>{r.winPct}%</strong></td>
                     <td className={diff > 0 ? 'pos' : diff < 0 ? 'neg' : ''}>{diff > 0 ? '+' : ''}{diff}</td>
@@ -52,8 +65,12 @@ export default function StatsTab() {
             </tbody>
           </table>
         )}
-        <p className="muted small">P played · W won · L lost · +/− points scored minus conceded</p>
+        <p className="muted small">P played · W won · L lost · +/− points scored minus conceded · tap a name for their stats</p>
       </section>
+
+      <div ref={playerCard} className="scroll-target">
+        <PlayerStats matches={games} playerId={shown} onPick={setPicked} />
+      </div>
 
       <section className="card">
         <h2>Best pairs</h2>
