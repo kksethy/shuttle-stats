@@ -18,7 +18,7 @@ Everyone opens the same link and sees the same data. Scores entered on one phone
 The Stats tab shows the leaderboard, best pairs and one player's own numbers: played, won,
 lost, win %, last 5 results, streak, points, and their record by game type, partner and
 opponent, plus their games. Tap a name to switch player. Everything follows the period
-chosen at the top (today, this month, all time).
+chosen at the top (today, this month, all time). The page opens on all time.
 
 **Best player** is the highest win % among players with at least 2 games and at least half as
 many as whoever played most, so one lucky win doesn't take the title. Ties on win % go to

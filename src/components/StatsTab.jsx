@@ -10,7 +10,7 @@ const PERIODS = [
 ];
 
 export default function StatsTab() {
-  const [period, setPeriod] = useState('month');
+  const [period, setPeriod] = useState('all');
   const { data: matches = [], isLoading, error } = useMatches();
   const nameOf = usePlayerNames();
   const [picked, setPicked] = useState(null); // player id shown in the individual stats card
